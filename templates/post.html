@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitReal – {{ post.username }}'s post</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', Courier, monospace; background: #0d1117; color: #c9d1d9; padding: 20px; }
+        .container { max-width: 680px; margin: 0 auto; }
+        header { border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        h1 { font-size: 1.6rem; font-weight: normal; color: #58a6ff; }
+        h1 span { color: #f78166; }
+        .auth-links a { color: #58a6ff; text-decoration: none; margin-left: 12px; font-size: 0.9rem; }
+        .auth-links a:hover { text-decoration: underline; }
+        .user-greeting { color: #8b949e; font-size: 0.85rem; }
+        .btn { display: inline-block; background: #238636; color: #fff; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-size: 0.9rem; border: none; cursor: pointer; }
+        .btn:hover { background: #2ea043; }
+        .btn-outline { background: transparent; border: 1px solid #30363d; color: #c9d1d9; }
+        .btn-outline:hover { background: #21262d; }
+        .post-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        .post-card .meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #8b949e; margin-bottom: 8px; }
+        .post-card .author { color: #58a6ff; font-weight: bold; }
+        .post-card .content { font-size: 1rem; line-height: 1.5; margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
+        .reactions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .reaction-badge { background: #21262d; border: 1px solid #30363d; border-radius: 20px; padding: 4px 12px; font-size: 0.85rem; }
+        .reaction-form { display: inline; }
+        .reaction-form button { background: none; border: 1px solid #30363d; border-radius: 20px; padding: 4px 12px; color: #c9d1d9; cursor: pointer; font-size: 0.85rem; }
+        .reaction-form button:hover { background: #30363d; }
+        .comments-section { margin-top: 16px; }
+        .comment { padding: 8px 12px; border-left: 2px solid #30363d; margin-bottom: 8px; }
+        .comment .meta { font-size: 0.75rem; color: #8b949e; }
+        .comment .author { color: #58a6ff; }
+        .comment .content { margin-top: 4px; font-size: 0.9rem; white-space: pre-wrap; }
+        .comment .reply-link { font-size: 0.75rem; color: #8b949e; cursor: pointer; }
+        .comment .reply-link:hover { color: #58a6ff; }
+        .comment-form { margin-top: 12px; }
+        .comment-form textarea { width: 100%; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px; color: #c9d1d9; font-family: inherit; font-size: 0.9rem; resize: vertical; min-height: 60px; }
+        .comment-form input[type="submit"] { margin-top: 8px; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #58a6ff; text-decoration: none; font-size: 0.9rem; }
+        .back-link:hover { text-decoration: underline; }
+        .nested { margin-left: 24px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>git<span>real</span></h1>
+            <div class="auth-links">
+                {% if user %}
+                    <span class="user-greeting">{{ user.username }}</span>
+                    <a href="{{ url_for('logout') }}">logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">login</a>
+                    <a href="{{ url_for('register') }}">register</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <a href="{{ url_for('feed') }}" class="back-link">← back to feed</a>
+
+        <div class="post-card">
+            <div class="meta">
+                <span class="author">{{ post.username }}</span>
+                <span>{{ post.created_at[:19].replace('T', ' ') }}</span>
+            </div>
+            <div class="content">{{ post.content }}</div>
+
+            <div class="reactions">
+                {% for r in reactions %}
+                    <span class="reaction-badge">{{ r.emoji }} {{ r.cnt }}</span>
+                {% endfor %}
+                {% if user %}
+                    <form class="reaction-form" method="POST" action="{{ url_for('react', post_id=post.id) }}">
+                        <button name="emoji" value="🔥">🔥</button>
+                        <button name="emoji" value="💀">💀</button>
+                        <button name="emoji" value="😭">😭</button>
+                        <button name="emoji" value="🤡">🤡</button>
+                        <button name="emoji" value="🫡">🫡</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="comments-section">
+            <h3 style="font-weight:normal;margin-bottom:12px;color:#8b949e;">comments</h3>
+            {% if comments %}
+                {% for c in comments %}
+                    {% if c.parent_id == None %}
+                        <div class="comment">
+                            <div class="meta"><span class="author">{{ c.username }}</span> · {{ c.created_at[:19].replace('T', ' ') }}</div>
+                            <div class="content">{{ c.content }}</div>
+                            {% if user %}
+                                <div class="reply-link" onclick="document.getElementById('reply-{{ c.id }}').style.display='block'">↩ reply</div>
+                                <div id="reply-{{ c.id }}" style="display:none;" class="comment-form nested">
+                                    <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+                                        <input type="hidden" name="parent_id" value="{{ c.id }}">
+                                        <textarea name="content" placeholder="write a reply..."></textarea>
+                                        <input type="submit" class="btn" value="reply">
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% for child in comments %}
+                            {% if child.parent_id == c.id %}
+                                <div class="comment nested">
+                                    <div class="meta"><span class="author">{{ child.username }}</span> · {{ child.created_at[:19].replace('T', ' ') }}</div>
+                                    <div class="content">{{ child.content }}</div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <p style="color:#8b949e;">No comments yet. Be the first to roast this commit.</p>
+            {% endif %}
+
+            {% if user %}
+                <div class="comment-form">
+                    <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+                        <textarea name="content" placeholder="write a comment..."></textarea>
+                        <input type="submit" class="btn" value="post comment">
+                    </form>
+                </div>
+            {% else %}
+                <p style="margin-top:12px;color:#8b949e;"><a href="{{ url_for('login') }}" style="color:#58a6ff;">Log in</a> to comment or react.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+<!-- nudge -->
