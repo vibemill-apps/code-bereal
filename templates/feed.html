@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitReal – BeReal for your commits</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', Courier, monospace; background: #0d1117; color: #c9d1d9; padding: 20px; }
+        .container { max-width: 680px; margin: 0 auto; }
+        header { border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        h1 { font-size: 1.6rem; font-weight: normal; color: #58a6ff; }
+        h1 span { color: #f78166; }
+        .auth-links a { color: #58a6ff; text-decoration: none; margin-left: 12px; font-size: 0.9rem; }
+        .auth-links a:hover { text-decoration: underline; }
+        .user-greeting { color: #8b949e; font-size: 0.85rem; }
+        .btn { display: inline-block; background: #238636; color: #fff; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-size: 0.9rem; border: none; cursor: pointer; }
+        .btn:hover { background: #2ea043; }
+        .btn-outline { background: transparent; border: 1px solid #30363d; color: #c9d1d9; }
+        .btn-outline:hover { background: #21262d; }
+        .post-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        .post-card .meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #8b949e; margin-bottom: 8px; }
+        .post-card .author { color: #58a6ff; font-weight: bold; }
+        .post-card .content { font-size: 1rem; line-height: 1.5; margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
+        .post-card .stats { display: flex; gap: 16px; font-size: 0.85rem; color: #8b949e; }
+        .post-card .stats a { color: #8b949e; text-decoration: none; }
+        .post-card .stats a:hover { color: #58a6ff; }
+        .empty { text-align: center; padding: 40px; color: #8b949e; }
+        .new-post-link { margin-bottom: 20px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>git<span>real</span></h1>
+            <div class="auth-links">
+                {% if user %}
+                    <span class="user-greeting">{{ user.username }}</span>
+                    <a href="{{ url_for('logout') }}">logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">login</a>
+                    <a href="{{ url_for('register') }}">register</a>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if user %}
+            <a href="{{ url_for('new_post') }}" class="btn new-post-link">+ new commit confession</a>
+        {% else %}
+            <p style="margin-bottom:20px; color:#8b949e;">Log in to share your BeReal coding moment.</p>
+        {% endif %}
+
+        {% if posts %}
+            {% for post in posts %}
+                <div class="post-card">
+                    <div class="meta">
+                        <span class="author">{{ post.username }}</span>
+                        <span>{{ post.created_at[:19].replace('T', ' ') }}</span>
+                    </div>
+                    <div class="content">{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</div>
+                    <div class="stats">
+                        <a href="{{ url_for('post_detail', post_id=post.id) }}">💬 {{ post.comment_count }}</a>
+                        <span>🔥 {{ post.reaction_count }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                <p>No posts yet. Be the first to share your messy desk or brutal commit message.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+<!-- not sure why -->
