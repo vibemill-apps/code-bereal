@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitReal – new commit confession</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', Courier, monospace; background: #0d1117; color: #c9d1d9; padding: 20px; }
+        .container { max-width: 680px; margin: 0 auto; }
+        header { border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        h1 { font-size: 1.6rem; font-weight: normal; color: #58a6ff; }
+        h1 span { color: #f78166; }
+        .auth-links a { color: #58a6ff; text-decoration: none; margin-left: 12px; font-size: 0.9rem; }
+        .auth-links a:hover { text-decoration: underline; }
+        .user-greeting { color: #8b949e; font-size: 0.85rem; }
+        .btn { display: inline-block; background: #238636; color: #fff; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-size: 0.9rem; border: none; cursor: pointer; }
+        .btn:hover { background: #2ea043; }
+        .btn-outline { background: transparent; border: 1px solid #30363d; color: #c9d1d9; }
+        .btn-outline:hover { background: #21262d; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #58a6ff; text-decoration: none; font-size: 0.9rem; }
+        .back-link:hover { text-decoration: underline; }
+        form { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
+        label { display: block; margin-bottom: 8px; color: #8b949e; }
+        textarea { width: 100%; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 12px; color: #c9d1d9; font-family: inherit; font-size: 1rem; resize: vertical; min-height: 120px; }
+        .error { color: #f85149; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>git<span>real</span></h1>
+            <div class="auth-links">
+                {% if user %}
+                    <span class="user-greeting">{{ user.username }}</span>
+                    <a href="{{ url_for('logout') }}">logout</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <a href="{{ url_for('feed') }}" class="back-link">← back to feed</a>
+
+        <form method="POST">
+            <label for="content">Share your BeReal coding moment:</label>
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+            <textarea name="content" id="content" placeholder="e.g. 'fix: why does this even work' or 'screenshot of my merge conflict chaos'"></textarea>
+            <input type="submit" class="btn" value="post to gitreal" style="margin-top:12px;">
+        </form>
+    </div>
+</body>
+</html>
